@@ -33,10 +33,10 @@ The test split was not evaluated separately, so no test accuracy is reported.
 ## Model
 
 - **Backbone:** `timm` EfficientNet-B0, pretrained on ImageNet, 1,280 output features
-- **Head:** two hidden layers (512, 256) with batch norm, ReLU and dropout, then a 59-way output
+- **Head:** Dropout 0.3, a 512-unit hidden layer with ReLU, Dropout 0.2, then a 59-way output
 - **Input:** 224 × 224 RGB, ImageNet normalisation
-- **Training:** AdamW (learning rate 0.001), batch size 32, ReduceLROnPlateau, rotation, colour jitter and
-  horizontal-flip augmentation, 70 / 15 / 15 split
+- **Training:** AdamW (learning rate 0.001, weight decay 0.01), batch size 32, ReduceLROnPlateau, random crop,
+  rotation, colour jitter and horizontal-flip augmentation, stratified 70 / 15 / 15 split ([`train.py`](train.py))
 
 More detail: [MODEL_INFO.md](MODEL_INFO.md).
 
@@ -59,18 +59,31 @@ source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-The app needs the trained weights, `best_model.pth` (about 57 MB), in the repository root. `streamlit_app.py`
-loads them from there. The weights are not stored in this repository. See [MODEL_INFO.md](MODEL_INFO.md#download)
-for the download link.
+The app needs the trained weights, `best_model.pth` (56.8 MB), in the repository root. Download them from the
+[v1.0-model release](https://github.com/Sai-Saketh-ram-5689/indian-traffic-sign-recognition/releases/tag/v1.0-model):
+
+```bash
+curl -L -o best_model.pth https://github.com/Sai-Saketh-ram-5689/indian-traffic-sign-recognition/releases/download/v1.0-model/best_model.pth
+sha256sum best_model.pth          # b6eca0e6e34ce1635aa238b7a8d65108cd72780a595345985b7799aeda4bed6e
+```
 
 ```bash
 streamlit run streamlit_app.py    # opens http://localhost:8501
+```
+
+To retrain, point `train.py` at a copy of the dataset (a `traffic_sign.csv` and an `Images/<class_id>/` folder per
+class). It writes `best_model.pth`, `training_history.json` and a plot to `training_results/`.
+
+```bash
+python train.py --data-dir path/to/Indian-Traffic-Sign-Dataset
 ```
 
 ## Project structure
 
 ```text
 streamlit_app.py       model definition, preprocessing and the Streamlit UI
+train.py               training script that produced best_model.pth
+class_names.json       class id -> sign name, used by the app
 MODEL_INFO.md          architecture, training configuration and metrics
 results/               training history (JSON) and training curves
 screenshots/           screenshots of the running app
@@ -79,15 +92,17 @@ requirements.txt
 
 ## Limitations
 
-- **No training code.** This repository holds the inference app and training results, not the training script or
-  dataset, so the 92.25% cannot be reproduced from it.
-- **Class names need the dataset CSV.** `load_class_names()` reads a local path from the original machine. Elsewhere
-  the app falls back to labels such as "Traffic Sign Class 12".
+- **Dataset not included.** Retraining needs the Indian traffic sign dataset, whose source and license are not
+  documented here.
 - **Validation accuracy only.** Results on the held-out test split and per-class errors are not reported.
 - **Inference time varies with hardware.** The screenshot shows 0.27 s for one image on CPU.
 
 ## Roadmap
 
-- Add the training script and dataset source so the result can be reproduced
-- Bundle the class-name mapping with the app
+- Document the dataset source and license
 - Report test-split accuracy and a confusion matrix
+
+## License
+
+The code is MIT-licensed ([LICENSE](LICENSE)). See [MODEL_INFO.md](MODEL_INFO.md#license) for the terms that
+apply to the trained weights.

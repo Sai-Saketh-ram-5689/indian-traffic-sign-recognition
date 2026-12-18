@@ -1,7 +1,13 @@
 # 🤖 Model Information
 
 ## Download
-**Google Drive**: [best_model.pth (56MB)](https://drive.google.com/file/d/1yPQvs6tOAvhQKbpGJYgO7JCItQJCMRbw/view?usp=sharing)
+[`best_model.pth`](https://github.com/Sai-Saketh-ram-5689/indian-traffic-sign-recognition/releases/download/v1.0-model/best_model.pth)
+(56.8 MB) is attached to the [v1.0-model release](https://github.com/Sai-Saketh-ram-5689/indian-traffic-sign-recognition/releases/tag/v1.0-model).
+
+```bash
+curl -L -o best_model.pth https://github.com/Sai-Saketh-ram-5689/indian-traffic-sign-recognition/releases/download/v1.0-model/best_model.pth
+sha256sum best_model.pth   # b6eca0e6e34ce1635aa238b7a8d65108cd72780a595345985b7799aeda4bed6e
+```
 
 ## Model Architecture
 
@@ -13,11 +19,9 @@ EfficientNet-B0 Feature Extractor
     ↓ (1280 features)
 Custom Classifier:
 ├── Dropout(0.3)
-├── Linear(1280 → 512) + BatchNorm + ReLU
-├── Dropout(0.2)  
-├── Linear(512 → 256) + BatchNorm + ReLU
-├── Dropout(0.1)
-└── Linear(256 → 59) [Output Classes]
+├── Linear(1280 → 512) + ReLU
+├── Dropout(0.2)
+└── Linear(512 → 59) [Output Classes]
 ```
 
 ## Training Details
@@ -26,17 +30,22 @@ Custom Classifier:
 - **Total Images**: 13,971
 - **Classes**: 59 Indian traffic signs
 - **Split**: 70% train, 15% val, 15% test
-- **Augmentation**: Rotation, ColorJitter, Horizontal Flip
+- **Split method**: stratified, `random_state=42` (see `create_data_splits` in `train.py`)
+- **Augmentation**: Resize 256 and random crop 224, rotation (±15°), colour jitter (brightness and contrast 0.2), horizontal flip (p = 0.1)
+- **Source and license**: not documented in this repository; check the dataset's terms before redistributing it
 
 ### Training Configuration
+Reproduce with `python train.py --data-dir <dataset folder>`.
 ```python
 {
     "architecture": "EfficientNet-B0",
     "optimizer": "AdamW",
     "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "gradient_clip_norm": 1.0,
     "batch_size": 32,
     "epochs": 25,
-    "scheduler": "ReduceLROnPlateau",
+    "scheduler": "ReduceLROnPlateau (mode=max, factor=0.5, patience=3)",
     "device": "CPU"
 }
 ```
@@ -112,17 +121,23 @@ print(f"Confidence: {confidence.item()*100:.2f}%")
 
 ## File Structure
 ```
-best_model.pth      # trained weights (download separately; streamlit_app.py loads them from the repository root)
+best_model.pth      # trained weights (download from the release; streamlit_app.py loads them from the repository root)
 streamlit_app.py    # model definition (SimpleEfficientNet) and the app
+train.py            # training script that produced best_model.pth
+class_names.json    # class id -> sign name, used by the app
 ```
 
 ## Verification
 - **File Size**: 56,797,703 bytes
+- **SHA-256**: `b6eca0e6e34ce1635aa238b7a8d65108cd72780a595345985b7799aeda4bed6e`
+- **Checkpoint keys**: `epoch` (21), `model_state_dict`, `optimizer_state_dict`, `val_acc` (92.2488)
 - **PyTorch Version**: 2.7.0+cpu
 - **Python Version**: 3.13
 
 ## License
-No license file has been added to this repository yet.
+The code is released under the [MIT License](LICENSE). The weights were fine-tuned from ImageNet-pretrained `timm`
+weights on a dataset whose license is not documented here, so check both sets of terms before using them commercially.
+The dataset is not included.
 
 ---
 **Note**: This model is trained specifically for Indian traffic signs and may not generalize well to other regions without fine-tuning.

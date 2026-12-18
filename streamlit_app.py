@@ -10,6 +10,10 @@ from PIL import Image
 import pandas as pd
 from pathlib import Path
 import time
+import json
+
+APP_DIR = Path(__file__).parent
+MODEL_URL = "https://github.com/Sai-Saketh-ram-5689/indian-traffic-sign-recognition/releases/download/v1.0-model/best_model.pth"
 
 # Page config
 st.set_page_config(
@@ -28,7 +32,8 @@ class SimpleEfficientNet(nn.Module):
         super().__init__()
         try:
             import timm
-            self.backbone = timm.create_model('efficientnet_b0', pretrained=True, num_classes=0)
+            # pretrained=False: every backbone weight is replaced by the checkpoint, so skip the ImageNet download
+            self.backbone = timm.create_model('efficientnet_b0', pretrained=False, num_classes=0)
 
             with torch.no_grad():
                 dummy = torch.randn(1, 3, 224, 224)
@@ -53,12 +58,12 @@ class SimpleEfficientNet(nn.Module):
 @st.cache_resource
 def load_model():
     """Load the trained model"""
-    model_path = Path("best_model.pth")
+    model_path = APP_DIR / "best_model.pth"
 
     if not model_path.exists():
         st.error(f"❌ Model not found at {model_path}")
-        st.info("Expected model location: training_results/best_model.pth")
-        st.code("Make sure your trained model file is in the correct location.")
+        st.info("Download the trained weights into the app folder:")
+        st.code(f"curl -L -o best_model.pth {MODEL_URL}")
         return None
 
     try:
@@ -75,12 +80,12 @@ def load_model():
 @st.cache_data
 def load_class_names():
     """Load traffic sign class names"""
-    csv_path = Path(r"S:\traffic\Indian-Traffic Sign-Dataset\traffic_sign.csv")
+    json_path = APP_DIR / "class_names.json"  # ClassId -> name, from the dataset's traffic_sign.csv
 
     try:
-        df = pd.read_csv(csv_path)
-        return dict(zip(df['ClassId'], df['Name']))
-    except:
+        with open(json_path, encoding="utf-8") as f:
+            return {int(k): v for k, v in json.load(f).items()}
+    except (OSError, ValueError):
         # Fallback class names
         return {i: f"Traffic Sign Class {i}" for i in range(59)}
 
