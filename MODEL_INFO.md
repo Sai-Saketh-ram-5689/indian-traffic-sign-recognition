@@ -65,18 +65,20 @@ Custom Classifier:
 | MobileNet-V3 | 86.2% | 3.2M |
 | VGG-16 | 84.1% | 138M |
 
+The baseline rows come from experiments that are not included in this repository.
+
 ## Usage Example
 
 ### Loading the Model
 ```python
 import torch
-from models.model import SimpleEfficientNet
+from streamlit_app import SimpleEfficientNet   # defined in streamlit_app.py
 
 # Initialize model
 model = SimpleEfficientNet(num_classes=59)
 
 # Load trained weights
-checkpoint = torch.load('models/best_model.pth', map_location='cpu')
+checkpoint = torch.load('best_model.pth', map_location='cpu')
 model.load_state_dict(checkpoint['model_state_dict'])
 model.eval()
 
@@ -110,19 +112,17 @@ print(f"Confidence: {confidence.item()*100:.2f}%")
 
 ## File Structure
 ```
-models/
-├── best_model.pth          # Main trained model (56MB)
-└── model_architecture.py   # Model definition
+best_model.pth      # trained weights (download separately; streamlit_app.py loads them from the repository root)
+streamlit_app.py    # model definition (SimpleEfficientNet) and the app
 ```
 
 ## Verification
-- **MD5 Hash**: `[You can add this for verification]`
 - **File Size**: 56,797,703 bytes
 - **PyTorch Version**: 2.7.0+cpu
 - **Python Version**: 3.13
 
 ## License
-This trained model is released under the same license as the project (MIT License).
+No license file has been added to this repository yet.
 
 ---
 **Note**: This model is trained specifically for Indian traffic signs and may not generalize well to other regions without fine-tuning.

@@ -1,266 +1,93 @@
-# 🚦 Indian Traffic Sign Recognition System
+# Indian Traffic Sign Recognition
 
-<div align="center">
+**A 59-class Indian traffic sign classifier: EfficientNet-B0 fine-tuned in PyTorch, served through a Streamlit
+app.**
 
-![Python](https://img.shields.io/badge/python-v3.9+-blue.svg)
-![PyTorch](https://img.shields.io/badge/PyTorch-v2.0+-red.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-v1.28+-orange.svg)
-![Accuracy](https://img.shields.io/badge/accuracy-92.25%25-brightgreen.svg)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/Python-3.9%2B-1E3A8A)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-334155)
+![timm](https://img.shields.io/badge/timm-EfficientNet--B0-334155)
+![Streamlit](https://img.shields.io/badge/Streamlit-app-475569)
 
-**🎯 AI-Powered Traffic Sign Recognition with 92.25% Accuracy**
+![Streamlit app home screen](screenshots/app-home.png)
 
-*Revolutionizing road safety through advanced computer vision and deep learning*
+## Overview
 
-</div>
+Road-sign datasets and pretrained models mostly cover European and US signs. This project fine-tunes an
+ImageNet-pretrained EfficientNet-B0 on 13,971 images of 59 Indian traffic sign classes and wraps the model in a
+Streamlit app. You upload a photo and get the top five predictions with confidence scores.
 
----
+## Results
 
-## 🌟 **Project Highlights**
+| Metric | Value |
+| --- | --- |
+| Best validation accuracy | **92.25%** (epoch 21 of 25) |
+| Final training accuracy | 93.06% |
+| Parameters | 4.69 M |
+| Training | 25 epochs on CPU, about 5.8 hours |
 
-<table align="center">
-<tr>
-<td align="center">
-  <img src="https://img.icons8.com/color/96/000000/artificial-intelligence.png" width="80"/>
-  <br><b>🧠 Smart AI Model</b>
-  <br>EfficientNet-B0 Architecture
-  <br>4.69M Parameters
-</td>
-<td align="center">
-  <img src="https://img.icons8.com/color/96/000000/speed.png" width="80"/>
-  <br><b>⚡ Lightning Fast</b>
-  <br>Real-time Predictions
-  <br>0.111 seconds per image
-</td>
-<td align="center">
-  <img src="https://img.icons8.com/color/96/000000/accuracy.png" width="80"/>
-  <br><b>🎯 High Accuracy</b>
-  <br>92.25% Validation
-  <br>59 Traffic Sign Classes
-</td>
-<td align="center">
-  <img src="https://img.icons8.com/color/96/000000/web.png" width="80"/>
-  <br><b>🌐 Web Application</b>
-  <br>Interactive Interface
-  <br>Drag & Drop Upload
-</td>
-</tr>
-</table>
+The validation accuracy and training accuracy come from [`results/training_history.json`](results/training_history.json).
+The test split was not evaluated separately, so no test accuracy is reported.
 
----
+![Training curves](results/training_curves.png)
 
-## 🎮 **Live Demo - Experience the Magic**
+## Model
 
-### 🖥️ **Streamlit Web Application Interface**
+- **Backbone:** `timm` EfficientNet-B0, pretrained on ImageNet, 1,280 output features
+- **Head:** two hidden layers (512, 256) with batch norm, ReLU and dropout, then a 59-way output
+- **Input:** 224 × 224 RGB, ImageNet normalisation
+- **Training:** AdamW (learning rate 0.001), batch size 32, ReduceLROnPlateau, rotation, colour jitter and
+  horizontal-flip augmentation, 70 / 15 / 15 split
 
-<div align="center">
+More detail: [MODEL_INFO.md](MODEL_INFO.md).
 
-![Streamlit App Interface](images/streamlit_interface.png)
+## Demo
 
-*🎨 Clean, intuitive interface showcasing model performance metrics and upload functionality*
+An uploaded sign and the app's prediction:
 
-</div>
+<p>
+  <img src="screenshots/uploaded-sign.png" alt="Uploaded 'no vehicles in both directions' sign" width="40%">
+  <img src="screenshots/prediction-results.png" alt="Top-5 predictions with confidence scores" width="55%">
+</p>
 
-### 🎯 **AI Prediction in Action**
-
-<div align="center">
-
-![Prediction Results](images/prediction_results.png)
-
-*⚡ Real-time traffic sign recognition with confidence scoring and detailed analysis*
-
-</div>
-
-### 📊 **Confidence Analysis Dashboard**
-
-<div align="center">
-
-![Confidence Levels](images/confidence_levels.png)
-
-*📈 Comprehensive prediction confidence visualization with ranked results*
-
-</div>
-
----
-
-## 🚀 **Quick Start Guide**
-
-### 🛠️ **Installation**
+## Run it
 
 ```bash
-# 📥 Clone the repository
-git clone https://github.com/your-username/indian-traffic-sign-recognition.git
+git clone https://github.com/Sai-Saketh-ram-5689/indian-traffic-sign-recognition.git
 cd indian-traffic-sign-recognition
-
-# 🐍 Create virtual environment
 python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# 📦 Install dependencies
+source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 🤖 **Download Pre-trained Model**
-
-<div align="center">
-
-| 📊 **Model Details** | 📝 **Information** |
-|:---:|:---:|
-| **Architecture** | EfficientNet-B0 |
-| **Accuracy** | 92.25% |
-| **File Size** | 56.8 MB |
-| **Classes** | 59 Indian Traffic Signs |
-
-</div>
+The app needs the trained weights, `best_model.pth` (about 57 MB), in the repository root. `streamlit_app.py`
+loads them from there. The weights are not stored in this repository. See [MODEL_INFO.md](MODEL_INFO.md#download)
+for the download link.
 
 ```bash
-# 📥 Download from Google Drive
-https://drive.google.com/file/d/1yPQvs6tOAvhQKbpGJYgO7JCItQJCMRbw/view?usp=sharing
-
-# 📁 Place in models directory
-mkdir models
-# Move downloaded file to: models/best_model.pth
+streamlit run streamlit_app.py    # opens http://localhost:8501
 ```
 
-### 🎮 **Launch Application**
+## Project structure
 
-```bash
-# 🚀 Start Streamlit app
-streamlit run streamlit_app.py
-
-# 🌐 Open browser and navigate to:
-# http://localhost:8501
+```text
+streamlit_app.py       model definition, preprocessing and the Streamlit UI
+MODEL_INFO.md          architecture, training configuration and metrics
+results/               training history (JSON) and training curves
+screenshots/           screenshots of the running app
+requirements.txt
 ```
 
----
+## Limitations
 
-## 🏆 **Model Performance**
+- **No training code.** This repository holds the inference app and training results, not the training script or
+  dataset, so the 92.25% cannot be reproduced from it.
+- **Class names need the dataset CSV.** `load_class_names()` reads a local path from the original machine. Elsewhere
+  the app falls back to labels such as "Traffic Sign Class 12".
+- **Validation accuracy only.** Results on the held-out test split and per-class errors are not reported.
+- **Inference time varies with hardware.** The screenshot shows 0.27 s for one image on CPU.
 
-<div align="center">
+## Roadmap
 
-### 📈 **Training Results**
-
-| 🎯 **Metric** | 📊 **Score** | 🎨 **Status** |
-|:---:|:---:|:---:|
-| **Validation Accuracy** | 92.25% | ![Excellent](https://img.shields.io/badge/-Excellent-brightgreen) |
-| **Training Images** | 13,971 | ![Robust](https://img.shields.io/badge/-Robust-blue) |
-| **Training Epochs** | 25 | ![Optimized](https://img.shields.io/badge/-Optimized-orange) |
-| **Training Time** | 5.8 Hours | ![Efficient](https://img.shields.io/badge/-Efficient-yellow) |
-| **Model Parameters** | 4.69M | ![Lightweight](https://img.shields.io/badge/-Lightweight-purple) |
-
-</div>
-
----
-
-## 🎨 **Key Features**
-
-<div align="center">
-
-```mermaid
-graph TD
-    A[📸 Upload Image] --> B[🔍 AI Processing]
-    B --> C[🎯 Prediction Results]
-    C --> D[📊 Confidence Score]
-    C --> E[⚡ 0.111s Response Time]
-    C --> F[📈 Visual Analytics]
-    
-    style A fill:#e1f5fe
-    style B fill:#f3e5f5
-    style C fill:#e8f5e8
-    style D fill:#fff3e0
-    style E fill:#fce4ec
-    style F fill:#f1f8e9
-```
-
-</div>
-
-### ✨ **Core Capabilities**
-
-- 🎯 **High Accuracy Recognition**: 92.25% validation accuracy across 59 traffic sign classes
-- ⚡ **Real-time Processing**: Lightning-fast predictions in just 0.111 seconds
-- 🎨 **Interactive Interface**: User-friendly Streamlit web application
-- 📊 **Detailed Analytics**: Confidence scoring and prediction visualization
-- 🚀 **Production Ready**: Optimized EfficientNet-B0 architecture
-- 📱 **Responsive Design**: Works seamlessly across devices
-
----
-
-## 🛣️ **Supported Traffic Signs**
-
-<div align="center">
-
-| 🚫 **Prohibition** | ⚠️ **Warning** | ℹ️ **Information** | 🎯 **Mandatory** |
-|:---:|:---:|:---:|:---:|
-| No Entry | Speed Limit | Parking | Keep Right |
-| No Overtaking | Sharp Turn | Hospital | Roundabout |
-| No U-Turn | School Zone | Fuel Station | Traffic Light |
-
-*And 47+ more traffic sign categories...*
-
-</div>
-
----
-
-## 🔧 **Technical Architecture**
-
-<div align="center">
-
-```
-📊 Data Pipeline
-├── 🖼️  Image Preprocessing
-├── 🔄  Data Augmentation  
-├── 🎯  EfficientNet-B0 Model
-├── ⚡  Real-time Inference
-└── 🎨  Streamlit Interface
-```
-
-</div>
-
-### 🧠 **Model Architecture**
-
-- **Base Model**: EfficientNet-B0 (Pre-trained on ImageNet)
-- **Fine-tuning**: Custom classification head for Indian traffic signs
-- **Optimization**: Adam optimizer with learning rate scheduling
-- **Regularization**: Dropout and data augmentation for robust training
-
----
-
-## 📈 **Performance Metrics**
-
-<div align="center">
-
-![Training Progress](images/training_curves.png)
-
-*📊 Training and validation accuracy progression over 25 epochs*
-
-</div>
-
----
-
-## 🤝 **Contributing**
-
-We welcome contributions! Here's how you can help:
-
-- 🐛 **Bug Reports**: Found an issue? Let us know!
-- ✨ **Feature Requests**: Have ideas for improvements?
-- 📝 **Documentation**: Help improve our docs
-- 🧪 **Testing**: Add test cases and improve coverage
-
----
-
-## 📄 **License**
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-<div align="center">
-
-### 🌟 **Star this repository if you found it helpful!**
-
-**Made with ❤️ by [Your Name]**
-
-![GitHub stars](https://img.shields.io/github/stars/your-username/indian-traffic-sign-recognition?style=social)
-![GitHub forks](https://img.shields.io/github/forks/your-username/indian-traffic-sign-recognition?style=social)
-
-</div>
+- Add the training script and dataset source so the result can be reproduced
+- Bundle the class-name mapping with the app
+- Report test-split accuracy and a confusion matrix
